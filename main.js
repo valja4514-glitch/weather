@@ -1,10 +1,10 @@
+ import conditions from './conditions.js';
+ console.log(conditions);
  const apiKey = '6ee4ac14af754cd6a31122623261805';
-
 
  //http://api.weatherapi.com/v1/current.json?key=6ee4ac14af754cd6a31122623261805&q=London
 
- 
-// Элементы на странице
+ // Элементы на странице
 const header = document.querySelector('.header');
 const form = document.querySelector('#form');
 const input = document.querySelector('#inputCity');
@@ -23,14 +23,14 @@ function showError(errorMessage) {
         header.insertAdjacentHTML('afterend', html );
 }
 
-function showCard({name, country, temp, condition}) {
+function showCard({name, country, temp, condition, imgPath}) {
     // Разметка для карточки
     const html = `<div class="card">               
         <h2 class="card-city">${name}<span>${country}</span></h2>
       
         <div class="card-weather">
         <div class="card-value">${temp}<sup>°c</sup></div>
-        <img class="card-img" src="./img/example.png" lt="Weather">
+        <img class="card-img" src="${imgPath}" lt="Weather">
         </div>  
                                     
         <div class="card-description">${condition}</div>
@@ -69,12 +69,28 @@ form.onsubmit = async function (e) {
         // Если ошибки нет - выводим карточку
         removeCard();
         
+        console.log(data.current.condition.code);
+
+        const info = conditions.find(
+            (obj) => obj.code === data.current.condition.code 
+        );
+        console.log(info);
+        console.log(info.languages[23]['day_text']);
+        
+        const filePath = './img/' + (data.current.is_day ? 'day' : 'night') + '/';
+        const fileName = (data.current.is_day ? info.day : info.night) + '.png';
+        const imgPath = filePath + fileName;
+        console.log('filePath', filePath + fileName);
+
         const weatherData = {
             name: data.location.name,
             country: data.location.country,
             temp: data.current.temp_c,
-            condition: data.current.condition.text
-        }
+            condition: data.current.is_day
+                 ? info.languages[23]['day_text']
+                 : info.languages[23]['night_text'],
+            imgPath,      
+        };
 
         showCard(weatherData);    
     }
